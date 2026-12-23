@@ -154,14 +154,13 @@ async function loadEngine(){
  $("process").disabled=true;
 
  try{
-  const {FFmpeg}=await import(
-   "https://esm.sh/@ffmpeg/ffmpeg@0.12.10"
-  );
+  const { FFmpeg } = await import(
+  "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js"
+);
 
-  const {toBlobURL,fetchFile}=await import(
-   "https://esm.sh/@ffmpeg/util@0.12.2"
-  );
-
+const { toBlobURL, fetchFile } = await import(
+  "https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.2/dist/esm/index.js"
+);
   ffmpeg=new FFmpeg();
 
   ffmpeg.on("progress",({progress})=>{
@@ -173,19 +172,28 @@ async function loadEngine(){
   });
 
   const base=
-   "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd";
+ "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd";
 
-  const coreURL=await toBlobURL(
-   base+"/ffmpeg-core.js","text/javascript"
-  );
+const coreURL=await toBlobURL(
+ base+"/ffmpeg-core.js","text/javascript"
+);
 
-  const wasmURL=await toBlobURL(
-   base+"/ffmpeg-core.wasm","application/wasm"
-  );
+const wasmURL=await toBlobURL(
+ base+"/ffmpeg-core.wasm","application/wasm"
+);
 
-  status("Menyiapkan mesin video...");
-  await ffmpeg.load({coreURL,wasmURL});
+const classWorkerURL=await toBlobURL(
+ "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/worker.js",
+ "text/javascript"
+);
 
+status("Menyiapkan mesin video...");
+await ffmpeg.load({
+ classWorkerURL,
+ coreURL,
+ wasmURL
+});
+  
   ffmpeg.fetchFile=fetchFile;
   status("Mesin video siap.");
   return ffmpeg;
