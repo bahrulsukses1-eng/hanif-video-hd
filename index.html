@@ -6,44 +6,84 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b1020">
 <title>HANIF VIDEO HD</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b1020;color:#f5f5f5;font-family:Arial,sans-serif;padding:18px}
+body{
+ margin:0;background:#0b1020;color:#f5f5f5;
+ font-family:Arial,sans-serif;padding:18px
+}
 main{max-width:480px;margin:auto}
 header{text-align:center;padding:25px 0}
 .logo{color:#e8c878;font-size:27px;font-weight:bold;letter-spacing:2px}
 .sub{color:#9ca3af;font-size:12px;margin-top:8px}
-.card{background:#151e32;border:1px solid #29334b;border-radius:17px;padding:17px;margin-bottom:15px}
+.card{
+ background:#151e32;border:1px solid #29334b;
+ border-radius:17px;padding:17px;margin-bottom:15px
+}
 h3{font-size:14px;color:#e8c878;margin:0 0 13px}
-button,.pick{width:100%;border:0;border-radius:12px;padding:15px;font-weight:bold;font-size:14px;cursor:pointer}
-.pick{display:block;text-align:center;background:#263650;color:white}
-button.primary{background:linear-gradient(120deg,#e8c878,#b58b3e);color:#111827;margin-top:13px}
-video{width:100%;max-height:350px;background:#05070c;border-radius:12px;margin-top:12px}
+button,.pick,select{
+ width:100%;border:0;border-radius:12px;
+ padding:15px;font-weight:bold;font-size:14px
+}
+.pick{
+ display:block;text-align:center;background:#263650;
+ color:white;cursor:pointer
+}
+button{cursor:pointer}
+button.primary{
+ background:linear-gradient(120deg,#e8c878,#b58b3e);
+ color:#111827;margin-top:13px
+}
+button:disabled{opacity:.4;cursor:not-allowed}
+select{
+ background:#263650;color:white;margin-top:8px;
+ border:1px solid #43516a
+}
+video{
+ width:100%;max-height:350px;background:#05070c;
+ border-radius:12px;margin-top:12px
+}
 .info{font-size:12px;color:#aeb8cb;line-height:1.9}
 .status{font-size:13px;color:#e8c878;margin-top:12px}
 .result{display:none}
-a.download{display:block;text-decoration:none;text-align:center;background:#263650;color:white;padding:15px;border-radius:12px;margin-top:12px;font-weight:bold}
+a.download{
+ display:block;text-decoration:none;text-align:center;
+ background:#263650;color:white;padding:15px;
+ border-radius:12px;margin-top:12px;font-weight:bold
+}
 .note{color:#e8c878;font-size:12px;line-height:1.7}
 footer{text-align:center;color:#778198;font-size:11px;padding:20px}
 </style>
 </head>
+
 <body>
 <main>
+
 <header>
 <div class="logo">HANIF VIDEO HD</div>
-<div class="sub">WHATSAPP STATUS VIDEO CHECKER</div>
+<div class="sub">WHATSAPP STATUS VIDEO OPTIMIZER</div>
 </header>
 
 <section class="card">
 <h3>01 · PILIH VIDEO</h3>
-<label class="pick" for="file">＋ PILIH VIDEO DARI GALERI</label>
+
+<label class="pick" for="file">
+＋ PILIH VIDEO DARI GALERI
+</label>
+
 <input id="file" type="file" accept="video/mp4,video/*" hidden>
+
 <video id="preview" controls playsinline style="display:none"></video>
-<div id="fileInfo" class="info">Durung ana video sing dipilih.</div>
+
+<div id="fileInfo" class="info">
+Durung ana video sing dipilih.
+</div>
 </section>
 
 <section class="card">
 <h3>02 · INFORMASI VIDEO</h3>
+
 <div class="info" id="details">
 Resolusi: -
 <br>Durasi: -
@@ -53,31 +93,56 @@ Resolusi: -
 </section>
 
 <section class="card">
-<h3>03 · SIAP UNGGAH</h3>
-<div class="note">
-Video asli dijaga tanpa dikompres ulang. Iki mbantu supaya ora ana penurunan kualitas tambahan saka aplikasi iki.
+<h3>03 · PILIH KUALITAS OUTPUT</h3>
+
+<div class="info">Resolusi video:</div>
+
+<select id="quality">
+<option value="720">720p · HD</option>
+<option value="1080">1080p · Full HD</option>
+</select>
+
+<div class="note" style="margin-top:12px">
+Video bakal diproses nganggo FFmpeg ing server.
+Pilih 720p dhisik kanggo nyoba.
 </div>
+
 <div class="status" id="status">Menunggu video...</div>
-<button class="primary" id="save" disabled>⬇ SIMPAN VIDEO ASLI</button>
+
+<button class="primary" id="process" disabled>
+PROSES VIDEO HD
+</button>
 </section>
 
 <section class="card result" id="result">
 <h3>04 · VIDEO SIAP</h3>
+
 <div class="info" id="resultInfo"></div>
-<a class="download" id="download">⬇ DOWNLOAD VIDEO</a>
+
+<a class="download" id="download" href="#" download="HANIF-VIDEO-HD.mp4">
+⬇ DOWNLOAD VIDEO HD
+</a>
 </section>
 
-<footer>HANIF SSH · Dari hati, menuju ridho Ilahi</footer>
+<footer>
+HANIF SSH · Dari hati, menuju ridho Ilahi
+</footer>
+
 </main>
 
 <script>
 const $=id=>document.getElementById(id);
+
+const SERVER="https://hanif-video-server-production.up.railway.app";
+
 let file=null;
 let sourceURL=null;
+let outputURL=null;
 
 function size(bytes){
  return (bytes/1048576).toFixed(2)+" MB";
 }
+
 function duration(sec){
  if(!Number.isFinite(sec))return "-";
  const m=Math.floor(sec/60);
@@ -92,6 +157,8 @@ $("file").addEventListener("change",()=>{
  file=selected;
 
  if(sourceURL)URL.revokeObjectURL(sourceURL);
+ if(outputURL)URL.revokeObjectURL(outputURL);
+
  sourceURL=URL.createObjectURL(file);
 
  const video=$("preview");
@@ -100,8 +167,7 @@ $("file").addEventListener("change",()=>{
 
  $("fileInfo").textContent=file.name+" · "+size(file.size);
  $("status").textContent="Maca informasi video...";
-
- $("save").disabled=true;
+ $("process").disabled=true;
  $("result").style.display="none";
 
  video.onloadedmetadata=()=>{
@@ -111,35 +177,76 @@ $("file").addEventListener("change",()=>{
    "<br>Ukuran: "+size(file.size)+
    "<br>Format: "+(file.type||"Ora dingerteni");
 
-  $("status").textContent="Video asli siap disimpan.";
-  $("save").disabled=false;
+  $("status").textContent="Video siap diproses.";
+  $("process").disabled=false;
  };
+
  video.onerror=()=>{
   $("status").textContent="Video ora bisa diwaca browser.";
  };
 });
 
-$("save").addEventListener("click",()=>{
+$("process").addEventListener("click",async()=>{
  if(!file)return;
 
- const url=URL.createObjectURL(file);
- const link=document.createElement("a");
- link.href=url;
- link.download=file.name;
- document.body.appendChild(link);
- link.click();
- link.remove();
+ const button=$("process");
 
- setTimeout(()=>URL.revokeObjectURL(url),60000);
+ button.disabled=true;
+ $("result").style.display="none";
+ $("status").textContent="Ngunggah video menyang server...";
 
- $("resultInfo").textContent=
-  "Video asli: "+file.name+
-  " · "+size(file.size)+
-  ". Ora ana proses kompresi tambahan.";
+ if(outputURL){
+  URL.revokeObjectURL(outputURL);
+  outputURL=null;
+ }
 
- $("result").style.display="block";
- $("status").textContent="Video asli siap diunggah menyang WhatsApp.";
+ const formData=new FormData();
+ formData.append("video",file);
+ formData.append("quality",$("quality").value);
+
+ try{
+  $("status").textContent=
+   "Server lagi ngolah video nganggo FFmpeg. Enteni...";
+
+  const response=await fetch(SERVER+"/process",{
+   method:"POST",
+   body:formData
+  });
+
+  if(!response.ok){
+   let message="Gagal ngolah video.";
+
+   try{
+    const error=await response.json();
+    if(error.error)message=error.error;
+   }catch(e){}
+
+   throw new Error(message);
+  }
+
+  const blob=await response.blob();
+
+  if(!blob.size){
+   throw new Error("Asil video kosong.");
+  }
+
+  outputURL=URL.createObjectURL(blob);
+
+  $("download").href=outputURL;
+  $("resultInfo").textContent=
+   "Video rampung diproses. Ukuran asil: "+size(blob.size)+
+   " · Kualitas "+$("quality").value+"p.";
+
+  $("result").style.display="block";
+  $("status").textContent="Rampung! Video HD siap diunduh.";
+
+ }catch(error){
+  $("status").textContent="Gagal: "+error.message;
+ }finally{
+  button.disabled=false;
+ }
 });
 </script>
+
 </body>
 </html>
