@@ -1,0 +1,278 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>HANIF VIDEO HD</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#0b1020;color:#f5f5f5;
+ font-family:Arial,sans-serif;padding:18px
+}
+main{max-width:480px;margin:auto}
+header{text-align:center;padding:22px 0}
+.logo{color:#e8c878;font-size:27px;font-weight:bold;letter-spacing:2px}
+.sub{color:#9ca3af;font-size:12px;margin-top:8px}
+.card{
+ background:#151e32;border:1px solid #29334b;
+ border-radius:17px;padding:17px;margin-bottom:15px
+}
+h3{font-size:14px;color:#e8c878;margin:0 0 13px}
+button,.pick{
+ width:100%;border:0;border-radius:12px;
+ padding:15px;font-weight:bold;font-size:14px;
+ cursor:pointer
+}
+.pick{
+ display:block;text-align:center;
+ background:#263650;color:#fff
+}
+button.primary{
+ background:linear-gradient(120deg,#e8c878,#b58b3e);
+ color:#111827;margin-top:13px
+}
+button:disabled{opacity:.4;cursor:not-allowed}
+video{
+ width:100%;max-height:350px;background:#05070c;
+ border-radius:12px;margin-top:12px
+}
+.info{font-size:12px;color:#aeb8cb;line-height:1.8}
+.status{font-size:13px;color:#e8c878;margin-top:12px}
+progress{width:100%;height:10px;margin-top:10px;accent-color:#e8c878}
+.result{display:none}
+a.download{
+ display:block;text-decoration:none;text-align:center;
+ background:#263650;color:white;padding:15px;
+ border-radius:12px;margin-top:12px;font-weight:bold
+}
+select{
+ width:100%;padding:13px;border-radius:10px;
+ background:#263650;color:white;border:1px solid #44516b
+}
+footer{text-align:center;color:#778198;font-size:11px;padding:20px}
+</style>
+</head>
+
+<body>
+<main>
+<header>
+ <div class="logo">HANIF VIDEO HD</div>
+ <div class="sub">PREMIUM WHATSAPP STATUS OPTIMIZER</div>
+</header>
+
+<section class="card">
+ <h3>01 · PILIH VIDEO</h3>
+ <label class="pick" for="file">＋ PILIH VIDEO DARI GALERI</label>
+ <input id="file" type="file" accept="video/*" hidden>
+
+ <video id="preview" controls playsinline style="display:none"></video>
+ <div id="fileInfo" class="info">Durung ana video sing dipilih.</div>
+</section>
+
+<section class="card">
+ <h3>02 · SETELAN KUALITAS</h3>
+ <div class="info">Resolusi output</div>
+ <select id="quality">
+  <option value="1080">1080 × 1920 · Full HD</option>
+  <option value="720">720 × 1280 · HD</option>
+ </select>
+
+ <p class="info">Rasio video dijaga supaya ora ketarik utawa gepeng. Video landscape bakal diwenehi latar ireng.</p>
+</section>
+
+<section class="card">
+ <h3>03 · PROSES VIDEO</h3>
+ <button id="process" class="primary" disabled>PROSES VIDEO HD</button>
+ <div class="status" id="status">Menunggu video...</div>
+ <progress id="progress" value="0" max="100"></progress>
+ <div class="info" id="percent">0%</div>
+</section>
+
+<section class="card result" id="result">
+ <h3>04 · HASIL VIDEO</h3>
+ <video id="outputPreview" controls playsinline></video>
+ <div class="info" id="resultInfo"></div>
+ <a id="download" class="download" download="HANIF-VIDEO-HD.mp4">⬇ SIMPAN VIDEO MP4</a>
+</section>
+
+<footer>HANIF SSH · Dari hati, menuju ridho Ilahi</footer>
+</main>
+
+<script type="module">
+const $ = id => document.getElementById(id);
+
+let selectedFile = null;
+let ffmpeg = null;
+let outputURL = null;
+let busy = false;
+
+function status(message){
+ $("status").textContent = message;
+}
+
+function formatSize(bytes){
+ return (bytes/1024/1024).toFixed(2)+" MB";
+}
+
+function formatTime(seconds){
+ if(!Number.isFinite(seconds)) return "-";
+ const m=Math.floor(seconds/60);
+ const s=Math.floor(seconds%60);
+ return m+":"+String(s).padStart(2,"0");
+}
+
+$("file").addEventListener("change",()=>{
+ const file=$("file").files[0];
+ if(!file)return;
+
+ selectedFile=file;
+ $("process").disabled=false;
+ $("preview").src=URL.createObjectURL(file);
+ $("preview").style.display="block";
+ $("fileInfo").textContent=
+  file.name+" · "+formatSize(file.size);
+ $("result").style.display="none";
+
+ if(outputURL){
+  URL.revokeObjectURL(outputURL);
+  outputURL=null;
+ }
+
+ status("Video siap diproses.");
+ $("progress").value=0;
+ $("percent").textContent="0%";
+});
+
+async function loadEngine(){
+ if(ffmpeg)return ffmpeg;
+
+ status("Mengunduh mesin video HD...");
+ $("process").disabled=true;
+
+ try{
+  const {FFmpeg}=await import(
+   "https://esm.sh/@ffmpeg/ffmpeg@0.12.10"
+  );
+
+  const {toBlobURL,fetchFile}=await import(
+   "https://esm.sh/@ffmpeg/util@0.12.2"
+  );
+
+  ffmpeg=new FFmpeg();
+
+  ffmpeg.on("progress",({progress})=>{
+   const p=Math.max(0,Math.min(100,
+    Math.round(progress*100)
+   ));
+   $("progress").value=p;
+   $("percent").textContent=p+"%";
+  });
+
+  const base=
+   "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd";
+
+  const coreURL=await toBlobURL(
+   base+"/ffmpeg-core.js","text/javascript"
+  );
+
+  const wasmURL=await toBlobURL(
+   base+"/ffmpeg-core.wasm","application/wasm"
+  );
+
+  status("Menyiapkan mesin video...");
+  await ffmpeg.load({coreURL,wasmURL});
+
+  ffmpeg.fetchFile=fetchFile;
+  status("Mesin video siap.");
+  return ffmpeg;
+
+ }catch(error){
+  ffmpeg=null;
+  throw error;
+ }
+}
+
+$("process").addEventListener("click",async()=>{
+ if(!selectedFile||busy)return;
+
+ busy=true;
+ $("process").disabled=true;
+ $("result").style.display="none";
+ $("progress").value=0;
+
+ let inputName="input.mp4";
+ let outputName="hanif-status.mp4";
+
+ try{
+  const engine=await loadEngine();
+
+  const ext=(selectedFile.name.split(".").pop()||"mp4")
+   .toLowerCase().replace(/[^a-z0-9]/g,"");
+
+  inputName="input."+(ext||"mp4");
+
+  status("Membaca video...");
+  await engine.writeFile(
+   inputName,
+   await engine.fetchFile(selectedFile)
+  );
+
+  const height=Number($("quality").value);
+  const width=Math.round(height*9/16);
+
+  status("Mengoptimalkan video...");
+
+  const args=[
+   "-i",inputName,
+   "-vf",
+   `scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2:black,setsar=1`,
+   "-c:v","libx264",
+   "-preset","ultrafast",
+   "-crf","20",
+   "-pix_fmt","yuv420p",
+   "-c:a","aac",
+   "-b:a","128k",
+   "-movflags","+faststart",
+   "-y",outputName
+  ];
+
+  await engine.exec(args);
+
+  status("Menyiapkan hasil...");
+  const data=await engine.readFile(outputName);
+
+  const blob=new Blob([data],{type:"video/mp4"});
+
+  if(outputURL)URL.revokeObjectURL(outputURL);
+  outputURL=URL.createObjectURL(blob);
+
+  $("outputPreview").src=outputURL;
+  $("download").href=outputURL;
+  $("resultInfo").textContent=
+   "Ukuran hasil: "+formatSize(blob.size);
+
+  $("result").style.display="block";
+  $("progress").value=100;
+  $("percent").textContent="100%";
+  status("Rampung! Video siap disimpan.");
+
+  try{await engine.deleteFile(inputName)}catch(e){}
+  try{await engine.deleteFile(outputName)}catch(e){}
+
+ }catch(error){
+  console.error(error);
+  status("Gagal: "+(error.message||"Kesalahan proses."));
+  $("percent").textContent=
+   "Priksa koneksi internet, format video, utawa memori HP.";
+ }finally{
+  busy=false;
+  $("process").disabled=!selectedFile;
+ }
+});
+</script>
+</body>
+</html>
