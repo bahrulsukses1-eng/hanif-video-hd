@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b1020">
-<title>HANIF VIDEO HD</title>
+<title>HANIF STORY HD</title>
 
 <style>
 *{box-sizing:border-box}
@@ -40,9 +40,9 @@ select{
  background:#263650;color:white;margin-top:8px;
  border:1px solid #43516a
 }
-video{
- width:100%;max-height:350px;background:#05070c;
- border-radius:12px;margin-top:12px
+video,img.preview{
+ width:100%;max-height:350px;object-fit:contain;
+ background:#05070c;border-radius:12px;margin-top:12px
 }
 .info{font-size:12px;color:#aeb8cb;line-height:1.9}
 .status{font-size:13px;color:#e8c878;margin-top:12px}
@@ -54,6 +54,20 @@ a.download{
 }
 .note{color:#e8c878;font-size:12px;line-height:1.7}
 footer{text-align:center;color:#778198;font-size:11px;padding:20px}
+.menus{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.menus button{
+ background:#263650;color:#fff;border:1px solid #43516a
+}
+.menus button.active{
+ background:linear-gradient(120deg,#e8c878,#b58b3e);
+ color:#111827;border:0
+}
+.panel{display:none}
+.panel.active{display:block}
+.photo-result{
+ width:100%;max-height:500px;object-fit:contain;
+ border-radius:12px;background:#05070c;margin-top:12px
+}
 </style>
 </head>
 
@@ -61,9 +75,20 @@ footer{text-align:center;color:#778198;font-size:11px;padding:20px}
 <main>
 
 <header>
-<div class="logo">HANIF VIDEO HD</div>
-<div class="sub">WHATSAPP STATUS VIDEO OPTIMIZER</div>
+<div class="logo">HANIF STORY HD</div>
+<div class="sub">WHATSAPP STATUS OPTIMIZER</div>
 </header>
+
+<section class="card">
+<h3>PILIH FITUR</h3>
+<div class="menus">
+<button id="videoTab" class="active">🎬 VIDEO HD</button>
+<button id="photoTab">📸 FOTO HD</button>
+</div>
+</section>
+
+<!-- VIDEO -->
+<div id="videoPanel" class="panel active">
 
 <section class="card">
 <h3>01 · PILIH VIDEO</h3>
@@ -83,7 +108,6 @@ Durung ana video sing dipilih.
 
 <section class="card">
 <h3>02 · INFORMASI VIDEO</h3>
-
 <div class="info" id="details">
 Resolusi: -
 <br>Durasi: -
@@ -93,22 +117,17 @@ Resolusi: -
 </section>
 
 <section class="card">
-<h3>03 · PILIH KUALITAS OUTPUT</h3>
-
-<div class="info">Resolusi video:</div>
-
+<h3>03 · KUALITAS VIDEO</h3>
 <select id="quality">
 <option value="720">720p · HD</option>
 <option value="1080">1080p · Full HD</option>
 </select>
 
 <div class="note" style="margin-top:12px">
-Video bakal diproses nganggo FFmpeg ing server.
-Pilih 720p dhisik kanggo nyoba.
+Video diproses nganggo FFmpeg ing server.
 </div>
 
 <div class="status" id="status">Menunggu video...</div>
-
 <button class="primary" id="process" disabled>
 PROSES VIDEO HD
 </button>
@@ -116,13 +135,67 @@ PROSES VIDEO HD
 
 <section class="card result" id="result">
 <h3>04 · VIDEO SIAP</h3>
-
 <div class="info" id="resultInfo"></div>
-
 <a class="download" id="download" href="#" download="HANIF-VIDEO-HD.mp4">
 ⬇ DOWNLOAD VIDEO HD
 </a>
 </section>
+
+</div>
+
+<!-- FOTO -->
+<div id="photoPanel" class="panel">
+
+<section class="card">
+<h3>01 · PILIH FOTO</h3>
+
+<label class="pick" for="photoFile">
+＋ PILIH FOTO DARI GALERI
+</label>
+
+<input id="photoFile" type="file"
+accept="image/jpeg,image/png,image/webp" hidden>
+
+<img id="photoPreview" class="preview" style="display:none">
+
+<div id="photoInfo" class="info">
+Durung ana foto sing dipilih.
+</div>
+</section>
+
+<section class="card">
+<h3>02 · FORMAT STORY</h3>
+
+<select id="photoQuality">
+<option value="1080">1080 × 1920 · Full HD</option>
+<option value="720">720 × 1280 · HD</option>
+</select>
+
+<div class="note" style="margin-top:12px">
+Foto bakal disesuaikan menyang rasio Story 9:16.
+Foto utama tetep proporsional, background digawe blur.
+</div>
+
+<div class="status" id="photoStatus">
+Menunggu foto...
+</div>
+
+<button class="primary" id="photoProcess" disabled>
+PROSES FOTO STORY HD
+</button>
+</section>
+
+<section class="card" id="photoResult" style="display:none">
+<h3>03 · FOTO SIAP</h3>
+<img id="photoOutput" class="photo-result">
+<div class="info" id="photoResultInfo"></div>
+<a class="download" id="photoDownload"
+download="HANIF-FOTO-STORY-HD.jpg">
+⬇ DOWNLOAD FOTO STORY HD
+</a>
+</section>
+
+</div>
 
 <footer>
 HANIF SSH · Dari hati, menuju ridho Ilahi
@@ -139,6 +212,10 @@ let file=null;
 let sourceURL=null;
 let outputURL=null;
 
+let photo=null;
+let photoURL=null;
+let photoOutputURL=null;
+
 function size(bytes){
  return (bytes/1048576).toFixed(2)+" MB";
 }
@@ -150,6 +227,22 @@ function duration(sec){
  return m+":"+String(s).padStart(2,"0");
 }
 
+// MENU
+$("videoTab").onclick=()=>{
+ $("videoTab").classList.add("active");
+ $("photoTab").classList.remove("active");
+ $("videoPanel").classList.add("active");
+ $("photoPanel").classList.remove("active");
+};
+
+$("photoTab").onclick=()=>{
+ $("photoTab").classList.add("active");
+ $("videoTab").classList.remove("active");
+ $("photoPanel").classList.add("active");
+ $("videoPanel").classList.remove("active");
+};
+
+// VIDEO
 $("file").addEventListener("change",()=>{
  const selected=$("file").files[0];
  if(!selected)return;
@@ -190,7 +283,6 @@ $("process").addEventListener("click",async()=>{
  if(!file)return;
 
  const button=$("process");
-
  button.disabled=true;
  $("result").style.display="none";
  $("status").textContent="Ngunggah video menyang server...";
@@ -215,26 +307,20 @@ $("process").addEventListener("click",async()=>{
 
   if(!response.ok){
    let message="Gagal ngolah video.";
-
    try{
     const error=await response.json();
     if(error.error)message=error.error;
    }catch(e){}
-
    throw new Error(message);
   }
 
   const blob=await response.blob();
-
-  if(!blob.size){
-   throw new Error("Asil video kosong.");
-  }
+  if(!blob.size)throw new Error("Asil video kosong.");
 
   outputURL=URL.createObjectURL(blob);
-
   $("download").href=outputURL;
   $("resultInfo").textContent=
-   "Video rampung diproses. Ukuran asil: "+size(blob.size)+
+   "Ukuran asil: "+size(blob.size)+
    " · Kualitas "+$("quality").value+"p.";
 
   $("result").style.display="block";
@@ -242,6 +328,111 @@ $("process").addEventListener("click",async()=>{
 
  }catch(error){
   $("status").textContent="Gagal: "+error.message;
+ }finally{
+  button.disabled=false;
+ }
+});
+
+// FOTO
+$("photoFile").addEventListener("change",()=>{
+ const selected=$("photoFile").files[0];
+ if(!selected)return;
+
+ if(!["image/jpeg","image/png","image/webp"].includes(selected.type)){
+  $("photoStatus").textContent="Gunakake JPG, PNG, utawa WebP.";
+  return;
+ }
+
+ if(selected.size>20*1024*1024){
+  $("photoStatus").textContent="Ukuran foto maksimal 20 MB.";
+  return;
+ }
+
+ photo=selected;
+
+ if(photoURL)URL.revokeObjectURL(photoURL);
+ if(photoOutputURL)URL.revokeObjectURL(photoOutputURL);
+
+ photoURL=URL.createObjectURL(photo);
+
+ $("photoPreview").src=photoURL;
+ $("photoPreview").style.display="block";
+ $("photoInfo").textContent=photo.name+" · "+size(photo.size);
+ $("photoStatus").textContent="Foto siap diproses.";
+ $("photoProcess").disabled=false;
+ $("photoResult").style.display="none";
+});
+
+$("photoProcess").addEventListener("click",async()=>{
+ if(!photo)return;
+
+ const button=$("photoProcess");
+ button.disabled=true;
+ $("photoResult").style.display="none";
+ $("photoStatus").textContent="Lagi ngolah foto...";
+
+ try{
+  const bitmap=await createImageBitmap(photo);
+
+  const width=Number($("photoQuality").value);
+  const height=width*16/9;
+
+  const canvas=document.createElement("canvas");
+  canvas.width=width;
+  canvas.height=height;
+
+  const ctx=canvas.getContext("2d");
+
+  // Background blur, nutupi kabeh kanvas
+  const cover=Math.max(width/bitmap.width,height/bitmap.height);
+  const coverW=bitmap.width*cover;
+  const coverH=bitmap.height*cover;
+
+  ctx.save();
+  ctx.filter="blur(28px) brightness(0.65)";
+  ctx.drawImage(
+   bitmap,
+   (width-coverW)/2,
+   (height-coverH)/2,
+   coverW,
+   coverH
+  );
+  ctx.restore();
+
+  // Foto utama, proporsional tanpa crop
+  const contain=Math.min(width/bitmap.width,height/bitmap.height);
+  const drawW=bitmap.width*contain;
+  const drawH=bitmap.height*contain;
+  const x=(width-drawW)/2;
+  const y=(height-drawH)/2;
+
+  ctx.imageSmoothingEnabled=true;
+  ctx.imageSmoothingQuality="high";
+  ctx.drawImage(bitmap,x,y,drawW,drawH);
+
+  const blob=await new Promise(resolve=>
+   canvas.toBlob(resolve,"image/jpeg",0.94)
+  );
+
+  bitmap.close();
+
+  if(!blob)throw new Error("Gagal nggawe asil foto.");
+
+  if(photoOutputURL)URL.revokeObjectURL(photoOutputURL);
+  photoOutputURL=URL.createObjectURL(blob);
+
+  $("photoOutput").src=photoOutputURL;
+  $("photoDownload").href=photoOutputURL;
+
+  $("photoResultInfo").textContent=
+   width+" × "+height+" px · "+size(blob.size);
+
+  $("photoResult").style.display="block";
+  $("photoStatus").textContent=
+   "Rampung! Foto Story HD siap diunduh.";
+
+ }catch(error){
+  $("photoStatus").textContent="Gagal: "+error.message;
  }finally{
   button.disabled=false;
  }
